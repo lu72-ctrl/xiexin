@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>亮亮写信 — 中文学习乐园</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red:    #e63329;
+  --gold:   #f5a623;
+  --ink:    #1a1008;
+  --cream:  #fdf6e3;
+  --paper:  #fef9ec;
+  --teal:   #2a7f7f;
+  --light-teal: #e0f4f4;
+  --pink:   #f9c0c0;
+  --green:  #3a8a4e;
+  --shadow: rgba(26,16,8,.15);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans SC', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+/* ── Header ── */
+header {
+  background: var(--red);
+  color: white;
+  text-align: center;
+  padding: 24px 16px 20px;
+  position: relative;
+  overflow: hidden;
+}
+header::before {
+  content: '✉️🏯🐉✉️🏯🐉✉️🏯🐉✉️🏯🐉✉️🏯🐉';
+  position: absolute; top: 4px; left: 0; right: 0;
+  font-size: 18px; letter-spacing: 4px; opacity: .25;
+}
+header h1 {
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: clamp(28px, 6vw, 48px);
+  text-shadow: 2px 3px 0 rgba(0,0,0,.3);
+  position: relative; z-index: 1;
+}
+header p {
+  font-size: 14px; opacity: .9; margin-top: 4px;
+  position: relative; z-index: 1;
+}
+
+/* ── Tab Nav ── */
+nav {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center;
+  background: var(--ink); padding: 12px 16px;
+  position: sticky; top: 0; z-index: 100;
+}
+nav button {
+  background: transparent; border: 2px solid rgba(255,255,255,.3);
+  color: white; border-radius: 999px;
+  padding: 6px 18px; font-size: 13px; cursor: pointer;
+  font-family: 'Noto Sans SC', sans-serif;
+  transition: all .2s;
+}
+nav button:hover { background: rgba(255,255,255,.15); }
+nav button.active {
+  background: var(--gold); border-color: var(--gold);
+  color: var(--ink); font-weight: 700;
+}
+
+/* ── Sections ── */
+.section { display: none; padding: 24px 16px; max-width: 900px; margin: 0 auto; }
+.section.active { display: block; animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(10px) } to { opacity:1; transform:translateY(0) } }
+
+h2 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 22px; color: var(--red);
+  border-left: 5px solid var(--gold);
+  padding-left: 12px; margin-bottom: 20px;
+}
+h3 { font-size: 16px; color: var(--teal); margin: 16px 0 10px; }
+
+/* ── Vocab Cards ── */
+.vocab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px; margin-bottom: 24px;
+}
+.vocab-card {
+  background: white; border-radius: 12px;
+  border: 2px solid #e8dfc8;
+  padding: 12px 8px;
+  text-align: center; cursor: pointer;
+  transition: all .2s; user-select: none;
+  box-shadow: 2px 4px 0 #e8dfc8;
+  position: relative; overflow: hidden;
+}
+.vocab-card:hover { transform: translateY(-3px); box-shadow: 3px 7px 0 #d4c8a8; }
+.vocab-card.flipped { background: var(--light-teal); border-color: var(--teal); }
+.vocab-card .hanzi { font-size: 22px; font-family: 'Noto Serif SC', serif; font-weight: 600; }
+.vocab-card .pinyin { font-size: 11px; color: var(--red); margin: 4px 0 2px; display: none; }
+.vocab-card .meaning { font-size: 11px; color: #666; display: none; }
+.vocab-card.flipped .pinyin,
+.vocab-card.flipped .meaning { display: block; }
+.vocab-card .tap-hint { font-size: 10px; color: #bbb; margin-top: 4px; }
+.vocab-card.flipped .tap-hint { display: none; }
+
+/* ── Text / Letter ── */
+.letter-box {
+  background: var(--paper); border: 1px solid #e0d5b0;
+  border-radius: 12px; padding: 28px 32px;
+  font-size: 15px;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,.05);
+  position: relative;
+  margin-bottom: 20px;
+  font-family: 'Noto Serif SC', serif;
+}
+.letter-box::before {
+  content: attr(data-label);
+  position: absolute; top: -12px; left: 20px;
+  background: var(--red); color: white;
+  font-size: 12px; padding: 2px 10px; border-radius: 999px;
+}
+.letter-box ruby rt { font-size: 10px; color: #9b4fc0; }
+.letter-box ruby { ruby-align: center; }
+
+/* Chinese letter format rules */
+.letter-salutation {
+  display: block;
+  margin-bottom: 1.2em;
+  line-height: 2.8;
+}
+.letter-para {
+  display: block;
+  text-indent: 2em;
+  line-height: 2.8;
+  margin-bottom: 1.2em;
+}
+.letter-zhu {
+  display: block;
+  text-indent: 2em;
+  line-height: 2.8;
+  margin-bottom: 0;
+}
+.letter-zhu-content {
+  display: block;
+  line-height: 2.8;
+  margin-bottom: 1.2em;
+}
+.letter-sign {
+  display: block;
+  text-align: right;
+  line-height: 2.8;
+  margin-top: 0.3em;
+}
+
+/* ── Sentence Patterns ── */
+.pattern-card {
+  background: white; border-radius: 12px;
+  border-left: 5px solid var(--gold);
+  padding: 14px 18px; margin-bottom: 14px;
+  box-shadow: 2px 3px 0 #e8dfc8;
+}
+.pattern-card .formula {
+  font-size: 15px; color: var(--teal); font-weight: 700; margin-bottom: 6px;
+}
+.pattern-card .example { font-size: 14px; color: #444; }
+.pattern-card .example span { color: var(--red); font-weight: 600; }
+
+/* ── Exercises ── */
+.exercise { margin-bottom: 28px; }
+.exercise-item {
+  background: white; border-radius: 10px;
+  border: 1px solid #e8dfc8; padding: 14px 16px;
+  margin-bottom: 10px;
+  box-shadow: 1px 2px 0 #e8dfc8;
+}
+.exercise-item p { font-size: 14px; margin-bottom: 10px; line-height: 1.8; }
+.exercise-item input[type=text] {
+  border: 2px solid #d4c8a8; border-radius: 8px;
+  padding: 6px 10px; font-size: 14px;
+  font-family: 'Noto Sans SC', sans-serif;
+  width: 100%; max-width: 340px;
+  transition: border-color .2s;
+}
+.exercise-item input:focus { outline: none; border-color: var(--teal); }
+.check-btn {
+  background: var(--teal); color: white; border: none;
+  border-radius: 8px; padding: 7px 16px;
+  font-size: 13px; cursor: pointer; margin-top: 8px;
+  font-family: 'Noto Sans SC', sans-serif;
+  transition: background .2s;
+}
+.check-btn:hover { background: #1e6060; }
+.feedback { font-size: 13px; margin-top: 6px; min-height: 18px; font-weight: 500; }
+.feedback.correct { color: var(--green); }
+.feedback.wrong { color: var(--red); }
+
+/* ── Fill-blank ── */
+.blank-input {
+  display: inline-block; border-bottom: 2px solid var(--ink);
+  min-width: 60px; padding: 2px 4px;
+  font-size: 14px; font-family: 'Noto Sans SC', sans-serif;
+  background: transparent; outline: none;
+  text-align: center; transition: border-color .2s;
+}
+.blank-input:focus { border-color: var(--teal); }
+.blank-input.correct-ans { border-color: var(--green); color: var(--green); }
+.blank-input.wrong-ans { border-color: var(--red); color: var(--red); }
+
+/* ── Letter Writing Guide ── */
+.letter-structure {
+  display: grid; gap: 10px; margin-bottom: 20px;
+}
+.letter-part {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: white; border-radius: 10px;
+  padding: 12px 16px; border: 1px solid #e8dfc8;
+  box-shadow: 1px 2px 0 #e8dfc8;
+}
+.letter-part .num {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--red); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; flex-shrink: 0;
+}
+.letter-part .content { flex: 1; }
+.letter-part .label { font-weight: 700; color: var(--teal); font-size: 14px; }
+.letter-part .desc { font-size: 13px; color: #555; margin-top: 3px; line-height: 1.7; }
+.letter-part .example-text { font-size: 13px; color: var(--red); margin-top: 4px; font-family: 'Noto Serif SC', serif; }
+
+/* ── Write a Letter ── */
+.letter-compose {
+  background: var(--paper); border: 1px dashed #c8b88a;
+  border-radius: 12px; padding: 20px;
+  line-height: 2.5;
+}
+.letter-compose textarea {
+  width: 100%; border: none; background: transparent;
+  font-family: 'Noto Serif SC', serif; font-size: 15px;
+  resize: vertical; outline: none; min-height: 260px;
+  color: var(--ink); line-height: 2.5;
+  white-space: pre;
+}
+.letter-compose .compose-label {
+  font-size: 12px; color: #aaa; margin-bottom: 8px;
+}
+.submit-btn {
+  background: var(--red); color: white; border: none;
+  border-radius: 8px; padding: 10px 24px;
+  font-size: 14px; cursor: pointer; margin-top: 12px;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-weight: 700; transition: background .2s;
+}
+.submit-btn:hover { background: #c02020; }
+
+/* ── Badges ── */
+.badge-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+.badge {
+  background: var(--gold); color: var(--ink);
+  border-radius: 999px; padding: 4px 14px;
+  font-size: 12px; font-weight: 700;
+}
+
+/* ── Progress bar ── */
+.progress-wrap { background: #e8dfc8; border-radius: 999px; height: 8px; margin: 10px 0; }
+.progress-bar { background: var(--red); border-radius: 999px; height: 8px; transition: width .4s; }
+
+/* ── Quiz ── */
+.quiz-card {
+  background: white; border-radius: 14px;
+  border: 2px solid #e8dfc8; padding: 20px;
+  margin-bottom: 16px; box-shadow: 2px 4px 0 #e8dfc8;
+}
+.quiz-q { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+.quiz-opt {
+  background: #fafaf8; border: 2px solid #e0d5b0;
+  border-radius: 8px; padding: 10px 14px;
+  font-size: 14px; cursor: pointer;
+  transition: all .15s; text-align: left;
+  font-family: 'Noto Sans SC', sans-serif;
+}
+.quiz-opt:hover { background: var(--light-teal); border-color: var(--teal); }
+.quiz-opt.correct-opt { background: #d4f5e2; border-color: var(--green); color: var(--green); font-weight: 700; }
+.quiz-opt.wrong-opt { background: #fde8e8; border-color: var(--red); color: var(--red); }
+
+/* ── Score ── */
+.score-box {
+  background: var(--red); color: white; border-radius: 14px;
+  padding: 20px; text-align: center; margin-top: 16px;
+}
+.score-box .big { font-size: 48px; font-weight: 700; }
+.score-box .msg { font-size: 16px; margin-top: 4px; }
+
+/* Responsive */
+@media(max-width:600px) {
+  .vocab-grid { grid-template-columns: repeat(auto-fill, minmax(100px,1fr)); }
+  .letter-box { padding: 14px 12px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>✉️ 亮亮写信 · 中文学习乐园</h1>
+  <p>Singapore Primary Chinese · Level 4</p>
+</header>
+
+<nav id="main-nav">
+  <button class="active" onclick="showSection('vocab')">📚 词汇复习</button>
+  <button onclick="showSection('text')">📖 课文复习</button>
+  <button onclick="showSection('patterns')">🗣️ 句型学习</button>
+  <button onclick="showSection('practice')">✏️ 句型练习</button>
+  <button onclick="showSection('reply')">💌 回信学习</button>
+  <button onclick="showSection('exercises')">📝 课堂练习</button>
+  <button onclick="showSection('letter-guide')">🖊️ 书信写作</button>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 1. 词汇复习 -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="vocab" class="section active">
+  <h2>📚 词汇复习</h2>
+  <p style="font-size:13px;color:#888;margin-bottom:16px;">👆 点击卡片翻转，看拼音和意思！</p>
+
+  <h3>第一组：书信词汇</h3>
+  <div class="vocab-grid" id="vg1"></div>
+
+  <h3>第二组：北京名胜</h3>
+  <div class="vocab-grid" id="vg2"></div>
+
+  <h3>第三组：学习进步</h3>
+  <div class="vocab-grid" id="vg3"></div>
+
+  <h3>第四组：回信生字</h3>
+  <div class="vocab-grid" id="vg4"></div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 2. 课文复习 -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="text" class="section">
+  <h2>📖 课文复习</h2>
+  <div class="letter-box" data-label="亮亮的信">
+    <span class="letter-salutation">亲爱的爷爷：</span>
+    <span class="letter-para">您好！今天，我收到了您的<strong>来信</strong>。我很喜欢<strong>信封</strong>上的<strong>长城邮票</strong>。我知道，北京是中国的首都，那里有长城、故宫、颐和园，还有<strong>天安门广场</strong>。爸爸说，今年夏天放假，我们<strong>全家</strong>要去北京<strong>看望</strong>您和奶奶。那时，我就可以去<strong>爬长城</strong>、<strong>游故宫</strong>、<strong>上天安门</strong>了。</span>
+    <span class="letter-para">亲爱的爷爷，我的中文<strong>水平</strong>是不是有了很大<strong>提高</strong>？今后我还要好好学习，<strong>争取</strong>更大的<strong>进步</strong>！</span>
+    <span class="letter-zhu">祝</span>
+    <span class="letter-zhu-content">爷爷奶奶身体好！</span>
+    <span class="letter-sign">孙儿 亮亮</span>
+    <span class="letter-sign">二〇〇五年八月八日</span>
+  </div>
+
+  <h3>🔑 关键词语</h3>
+  <div class="badge-row">
+    <span class="badge">来信</span><span class="badge">信封</span><span class="badge">邮票</span>
+    <span class="badge">天安门广场</span><span class="badge">全家</span><span class="badge">水平</span>
+    <span class="badge">提高</span><span class="badge">争取</span><span class="badge">进步</span>
+  </div>
+
+  <h3>🗺️ 北京名胜一览</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:8px;">
+    <div class="exercise-item" style="text-align:center;padding:12px 8px;">
+      <div style="font-size:28px">🏯</div>
+      <div style="font-weight:700;font-size:15px">长城</div>
+      <div style="font-size:12px;color:#888">Chángchéng · The Great Wall</div>
+    </div>
+    <div class="exercise-item" style="text-align:center;padding:12px 8px;">
+      <div style="font-size:28px">🏛️</div>
+      <div style="font-weight:700;font-size:15px">故宫</div>
+      <div style="font-size:12px;color:#888">Gùgōng · The Forbidden City</div>
+    </div>
+    <div class="exercise-item" style="text-align:center;padding:12px 8px;">
+      <div style="font-size:28px">🌿</div>
+      <div style="font-weight:700;font-size:15px">颐和园</div>
+      <div style="font-size:12px;color:#888">Yíhéyuán · Summer Palace</div>
+    </div>
+    <div class="exercise-item" style="text-align:center;padding:12px 8px;">
+      <div style="font-size:28px">🌅</div>
+      <div style="font-weight:700;font-size:15px">天安门广场</div>
+      <div style="font-size:12px;color:#888">Tiān'ānmén Guǎngchǎng</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 3. 句型学习 -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="patterns" class="section">
+  <h2>🗣️ 句型学习</h2>
+
+  <div class="pattern-card">
+    <div class="formula">句型一："是不是……？" — 反问确认</div>
+    <div class="example">
+      格式：主语 ＋ <span>是不是</span> ＋ 谓语？<br>
+      例句：我的中文水平<span>是不是</span>有了很大提高？<br>
+      例句：你姐姐<span>是不是</span>会画画儿？<br>
+      例句：她<span>是不是</span>在公园玩儿？
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="formula">句型二："有……还有……" — 列举</div>
+    <div class="example">
+      格式：有 A、B，<span>还有</span> C<br>
+      例句：北京<span>有</span>长城、故宫，<span>还有</span>天安门广场。<br>
+      例句：天上<span>有</span>白云、太阳，<span>还有</span>小鸟。<br>
+      例句：教室里<span>有</span>老师，<span>还有</span>同学。
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="formula">句型三："就可以……了" — 条件结果</div>
+    <div class="example">
+      格式：条件，主语 <span>就可以</span> ＋ 动词 ＋ <span>了</span><br>
+      例句：放假后，我<span>就可以</span>去爬长城<span>了</span>。<br>
+      例句：放假后，我<span>就可以</span>回中国<span>了</span>。
+    </div>
+  </div>
+
+  <div class="pattern-card">
+    <div class="formula">句型四："要是……" — 假设</div>
+    <div class="example">
+      格式：<span>要是</span>条件，结果<br>
+      例句：<span>要是</span>去了美国，你能陪我去黄石公园吗？
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 4. 句型练习 -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="practice" class="section">
+  <h2>✏️ 句型练习</h2>
+
+  <h3>练习一：改写句子（用"是不是"）</h3>
+  <div class="exercise" id="ex-isnot"></div>
+
+  <h3>练习二：改写句子（用"有…还有…"）</h3>
+  <div class="exercise" id="ex-also"></div>
+
+  <h3>练习三：改写句子（用"就可以…了"）</h3>
+  <div class="exercise" id="ex-then"></div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 5. 回信学习（带拼音） -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="reply" class="section">
+  <h2>💌 回信学习（带拼音）</h2>
+  <p style="font-size:13px;color:#888;margin-bottom:16px;">📖 读一读爷爷的回信，注意生字的拼音！</p>
+
+  <div class="letter-box" data-label="爷爷的回信（带拼音）">
+    <span class="letter-salutation"><ruby>亲<rt>qīn</rt></ruby><ruby>爱<rt>ài</rt></ruby>的<ruby>亮<rt>liàng</rt></ruby><ruby>亮<rt>liang</rt></ruby>：</span>
+    <span class="letter-para">你的来信我收到了。从你的信中可以看出，你的中文水平又有了很大的提高，爷爷很高兴。听说你们要来北京玩儿，还要来看我，爷爷更高兴了，爷爷真想能早一天见到你们。我也很想去美国看看，去看看白宫，看看自由<ruby>女<rt>nǚ</rt></ruby><ruby>神<rt>shén</rt></ruby><ruby>像<rt>xiàng</rt></ruby>。我还在<ruby>电<rt>diàn</rt></ruby><ruby>视<rt>shì</rt></ruby>里看过<ruby>介<rt>jiè</rt></ruby><ruby>绍<rt>shào</rt></ruby><ruby>黄<rt>Huáng</rt></ruby><ruby>石<rt>Shí</rt></ruby><ruby>公<rt>Gōng</rt></ruby><ruby>园<rt>yuán</rt></ruby>的<ruby>纪<rt>jì</rt></ruby><ruby>录<rt>lù</rt></ruby><ruby>片<rt>piàn</rt></ruby>，那里的<ruby>风<rt>fēng</rt></ruby><ruby>景<rt>jǐng</rt></ruby><ruby>非<rt>fēi</rt></ruby><ruby>常<rt>cháng</rt></ruby><ruby>美<rt>měi</rt></ruby><ruby>丽<rt>lì</rt></ruby>，我<ruby>要<rt>yào</rt></ruby><ruby>是<rt>shi</rt></ruby>去了美国，你能<ruby>陪<rt>péi</rt></ruby>我一起去那儿玩儿吗？</span>
+    <span class="letter-para">新的学期快开始了，<ruby>祝<rt>zhù</rt></ruby>你学习<ruby>进<rt>jìn</rt></ruby><ruby>步<rt>bù</rt></ruby>，生活<ruby>愉<rt>yú</rt></ruby><ruby>快<rt>kuài</rt></ruby>！</span>
+    <span class="letter-sign"><ruby>爷<rt>yé</rt></ruby><ruby>爷<rt>ye</rt></ruby></span>
+    <span class="letter-sign"><ruby>二<rt>èr</rt></ruby><ruby>〇<rt>líng</rt></ruby><ruby>〇<rt>líng</rt></ruby><ruby>五<rt>wǔ</rt></ruby>年　<ruby>九<rt>jiǔ</rt></ruby>月　<ruby>九<rt>jiǔ</rt></ruby>日</span>
+  </div>
+
+  <h3>📝 本课生字</h3>
+  <div class="vocab-grid" id="vg-reply"></div>
+
+  <h3>📋 词语解释</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:8px;">
+    <div class="exercise-item">
+      <strong>电视</strong> diànshì<br>
+      <span style="font-size:13px;color:#666">television / TV</span>
+    </div>
+    <div class="exercise-item">
+      <strong>介绍</strong> jièshào<br>
+      <span style="font-size:13px;color:#666">to introduce / introduce</span>
+    </div>
+    <div class="exercise-item">
+      <strong>风景</strong> fēngjǐng<br>
+      <span style="font-size:13px;color:#666">scenery / landscape</span>
+    </div>
+    <div class="exercise-item">
+      <strong>非常</strong> fēicháng<br>
+      <span style="font-size:13px;color:#666">very / extremely</span>
+    </div>
+    <div class="exercise-item">
+      <strong>要是</strong> yàoshi<br>
+      <span style="font-size:13px;color:#666">if / supposing</span>
+    </div>
+    <div class="exercise-item">
+      <strong>愉快</strong> yúkuài<br>
+      <span style="font-size:13px;color:#666">happy / joyful</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 6. 课堂练习 (Quiz) -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="exercises" class="section">
+  <h2>📝 课堂练习</h2>
+
+  <h3>填空题：选字填空</h3>
+  <div id="fill-blank-section"></div>
+
+  <h3 style="margin-top:28px;">选择题：综合测验</h3>
+  <div id="quiz-section"></div>
+  <button class="submit-btn" id="quiz-submit" onclick="checkQuiz()">✅ 提交答案</button>
+  <div id="quiz-result"></div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- 7. 书信写作 -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section id="letter-guide" class="section">
+  <h2>🖊️ 书信写作指南</h2>
+
+  <p style="font-size:14px;color:#555;margin-bottom:20px;">📬 中文书信有固定的格式，我们一起来学习吧！</p>
+
+  <div class="letter-structure">
+    <div class="letter-part">
+      <div class="num">①</div>
+      <div class="content">
+        <div class="label">称呼 (chēnghu) — 称谓</div>
+        <div class="desc">写在第一行，顶格写，后面加冒号"："</div>
+        <div class="example-text">亲爱的爷爷：&nbsp;&nbsp; / &nbsp;&nbsp;亲爱的朋友：</div>
+      </div>
+    </div>
+    <div class="letter-part">
+      <div class="num">②</div>
+      <div class="content">
+        <div class="label">问候语 (wènhòuyǔ) — 问候</div>
+        <div class="desc">另起一行，空两格写，表示对收信人的问候</div>
+        <div class="example-text">您好！&nbsp;&nbsp; / &nbsp;&nbsp;你好！</div>
+      </div>
+    </div>
+    <div class="letter-part">
+      <div class="num">③</div>
+      <div class="content">
+        <div class="label">正文 (zhèngwén) — 信的内容</div>
+        <div class="desc">每段另起一行，空两格写。可以写近况、想说的话、问题等。</div>
+        <div class="example-text">今天，我收到了您的来信……</div>
+      </div>
+    </div>
+    <div class="letter-part">
+      <div class="num">④</div>
+      <div class="content">
+        <div class="label">祝颂语 (zhùsòng yǔ) — 祝福</div>
+        <div class="desc">另起一行，空两格写"祝"，<strong>换行顶格</strong>写祝福内容</div>
+        <div class="example-text">
+          <span style="display:block;text-indent:2em;">祝</span>
+          <span style="display:block;">爷爷奶奶身体好！</span>
+        </div>
+      </div>
+    </div>
+    <div class="letter-part">
+      <div class="num">⑤</div>
+      <div class="content">
+        <div class="label">署名和日期 (shǔmíng hé rìqī)</div>
+        <div class="desc">在信的右下方写上自己的称谓（如：孙儿、你的朋友），下行写日期</div>
+        <div class="example-text" style="text-align:right;">孙儿 亮亮<br>二〇〇五年八月八日</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>✍️ 动手写一封信！</h3>
+  <p style="font-size:13px;color:#888;margin-bottom:12px;">假设你是亮亮，给你的好朋友写一封信，告诉他/她你的暑假计划。</p>
+
+  <!-- Format reference mini-guide -->
+  <div style="background:#fff;border:1px solid #e0d5b0;border-radius:10px;padding:14px 18px;margin-bottom:14px;font-size:13px;font-family:'Noto Serif SC',serif;line-height:2.4;">
+    <div style="color:#888;font-family:'Noto Sans SC',sans-serif;font-size:11px;margin-bottom:8px;">📐 格式示意（写信时参考）</div>
+    <div><span style="color:#e63329;font-size:11px;">①称呼（顶格）</span><br>亲爱的___：</div>
+    <div style="text-indent:2em;"><span style="color:#2a7f7f;font-size:11px;">②问候（空两格）</span>你好！</div>
+    <div style="text-indent:2em;"><span style="color:#2a7f7f;font-size:11px;">③正文（空两格）</span>今天……</div>
+    <div style="text-indent:2em;"><span style="color:#f5a623;font-size:11px;">④祝颂（空两格写"祝"）</span>祝</div>
+    <div><span style="color:#f5a623;font-size:11px;">（顶格写内容）</span>___快乐！</div>
+    <div style="text-align:right;"><span style="color:#3a8a4e;font-size:11px;">⑤署名、日期（靠右）</span><br>你的朋友 ___<br>____年__月__日</div>
+  </div>
+
+  <div class="letter-compose">
+    <div class="compose-label">✏️ 在下方写你的信</div>
+    <textarea id="letter-text" placeholder="亲爱的___：&#10;&#10;  你好！&#10;&#10;  &#10;&#10;祝&#10;___快乐！&#10;&#10;                    你的朋友 ___&#10;                    ____年__月__日"></textarea>
+  </div>
+  <button class="submit-btn" onclick="reviewLetter()">📬 送出信件 / 查看评语</button>
+  <div id="letter-feedback" style="margin-top:12px;"></div>
+</section>
+
+<script>
+// ─────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────
+
+const vocabGroups = {
+  vg1: [
+    {h:'信封',p:'xìnfēng',m:'envelope'},
+    {h:'信纸',p:'xìnzhǐ',m:'letter paper'},
+    {h:'信件',p:'xìnjiàn',m:'correspondence'},
+    {h:'来信',p:'láixìn',m:'received letter'},
+    {h:'回信',p:'huíxìn',m:'reply letter'},
+    {h:'一封信',p:'yī fēng xìn',m:'a letter'},
+    {h:'邮票',p:'yóupiào',m:'stamp'},
+    {h:'邮件',p:'yóujiàn',m:'mail'},
+  ],
+  vg2: [
+    {h:'长城',p:'Chángchéng',m:'Great Wall'},
+    {h:'天安门',p:'Tiān\'ānmén',m:'Tiananmen'},
+    {h:'广场',p:'guǎngchǎng',m:'square / plaza'},
+    {h:'故宫',p:'Gùgōng',m:'Forbidden City'},
+    {h:'颐和园',p:'Yíhéyuán',m:'Summer Palace'},
+    {h:'首都',p:'shǒudū',m:'capital city'},
+  ],
+  vg3: [
+    {h:'水平',p:'shuǐpíng',m:'level / standard'},
+    {h:'提高',p:'tígāo',m:'to improve'},
+    {h:'进步',p:'jìnbù',m:'progress'},
+    {h:'争取',p:'zhēngqǔ',m:'strive for'},
+    {h:'平时',p:'píngshí',m:'usually / normally'},
+    {h:'全家',p:'quánjiā',m:'the whole family'},
+    {h:'看望',p:'kànwàng',m:'to visit (sb)'},
+  ],
+  vg4: [
+    {h:'由',p:'yóu',m:'from / due to'},
+    {h:'视',p:'shì',m:'to look at'},
+    {h:'景',p:'jǐng',m:'scenery'},
+    {h:'非',p:'fēi',m:'not / non-'},
+    {h:'陪',p:'péi',m:'to accompany'},
+    {h:'愉',p:'yú',m:'joyful / happy'},
+  ],
+};
+
+const replyChars = [
+  {h:'由',p:'yóu',m:'from / due to'},
+  {h:'视',p:'shì',m:'to look / watch'},
+  {h:'景',p:'jǐng',m:'scenery'},
+  {h:'非',p:'fēi',m:'not / non-'},
+  {h:'陪',p:'péi',m:'to accompany'},
+  {h:'愉',p:'yú',m:'joyful'},
+];
+
+// ─────────────────────────────────────────
+// RENDER VOCAB CARDS
+// ─────────────────────────────────────────
+function renderVocab(data, containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = data.map((w, i) => `
+    <div class="vocab-card" onclick="flipCard(this)">
+      <div class="hanzi">${w.h}</div>
+      <div class="pinyin">${w.p}</div>
+      <div class="meaning">${w.m}</div>
+      <div class="tap-hint">👆 点击</div>
+    </div>
+  `).join('');
+}
+
+function flipCard(el) {
+  el.classList.toggle('flipped');
+}
+
+// ─────────────────────────────────────────
+// SENTENCE PATTERN EXERCISES
+// ─────────────────────────────────────────
+const isNotEx = [
+  {q:'我的中文水平有了很大提高。（是不是）', a:'我的中文水平是不是有了很大提高？'},
+  {q:'你姐姐会画画儿。（是不是）', a:'你姐姐是不是会画画儿？'},
+  {q:'她在公园玩儿。（是不是）', a:'她是不是在公园玩儿？'},
+  {q:'你去学校学中文。（是不是）', a:'你是不是去学校学中文？'},
+];
+const alsoEx = [
+  {q:'北京有长城、故宫和天安门广场。（有…还有…）', a:'北京有长城、故宫，还有天安门广场。'},
+  {q:'天上有白云、太阳和小鸟。（有…还有…）', a:'天上有白云、太阳，还有小鸟。'},
+  {q:'山上有小马、小羊和小牛。（有…还有…）', a:'山上有小马、小羊，还有小牛。'},
+  {q:'花园里有花、草和桥。（有…还有…）', a:'花园里有花、草，还有桥。'},
+];
+const thenEx = [
+  {q:'放假后，我回中国。（就可以…了）', a:'放假后，我就可以回中国了。'},
+  {q:'放假后，我去爬长城。（就可以…了）', a:'放假后，我就可以去爬长城了。'},
+];
+
+function renderSentenceEx(data, containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = data.map((item, i) => `
+    <div class="exercise-item">
+      <p>${i+1}. ${item.q}</p>
+      <input type="text" placeholder="请写出改写后的句子……" id="${containerId}-${i}" />
+      <br>
+      <button class="check-btn" onclick="checkSentence('${containerId}',${i},'${escapeQ(item.a)}')">检查</button>
+      <div class="feedback" id="${containerId}-fb-${i}"></div>
+    </div>
+  `).join('');
+}
+
+function escapeQ(s) { return s.replace(/'/g, "\\'"); }
+
+function checkSentence(gid, i, ans) {
+  const val = document.getElementById(`${gid}-${i}`).value.trim();
+  const fb = document.getElementById(`${gid}-fb-${i}`);
+  // Allow close matches (ignore punctuation difference)
+  const normalize = s => s.replace(/[？?，,。.！!]/g,'').replace(/\s/g,'');
+  if (normalize(val) === normalize(ans)) {
+    fb.textContent = '✅ 正确！太棒了！';
+    fb.className = 'feedback correct';
+  } else {
+    fb.innerHTML = `❌ 再想想！参考答案：<span style="color:#2a7f7f">${ans}</span>`;
+    fb.className = 'feedback wrong';
+  }
+}
+
+// ─────────────────────────────────────────
+// FILL-BLANK
+// ─────────────────────────────────────────
+const fillBlanks = [
+  {
+    label: '选字填空：全 / 前 / 钱',
+    items: [
+      {sent: '我们____家去北京旅游。', blank: '全'},
+      {sent: '爸爸付了____，我们就回家了。', blank: '钱'},
+      {sent: '云云坐在我的____面。', blank: '前'},
+    ]
+  },
+  {
+    label: '选字填空：场 / 长 / 尝 / 常',
+    items: [
+      {sent: '云云____去公园游泳。', blank: '常'},
+      {sent: '你____一下这块糖。', blank: '尝'},
+      {sent: '这个广____真大。', blank: '场'},
+      {sent: '我家门口的那条河很____。', blank: '长'},
+    ]
+  },
+];
+
+function renderFillBlanks() {
+  const el = document.getElementById('fill-blank-section');
+  if (!el) return;
+  el.innerHTML = fillBlanks.map((group, gi) => `
+    <div style="margin-bottom:20px;">
+      <h3 style="font-size:14px;margin-bottom:10px;">${group.label}</h3>
+      ${group.items.map((item, ii) => {
+        const parts = item.sent.split('____');
+        return `
+          <div class="exercise-item" style="margin-bottom:8px;">
+            <p style="margin-bottom:6px;">${ii+1}. ${parts[0]}<input class="blank-input" id="fb-${gi}-${ii}" maxlength="2" size="2">${parts[1]}</p>
+            <button class="check-btn" onclick="checkBlank(${gi},${ii},'${item.blank}')">检查</button>
+            <span class="feedback" id="fb-fb-${gi}-${ii}" style="margin-left:8px;"></span>
+          </div>`;
+      }).join('')}
+    </div>
+  `).join('');
+}
+
+function checkBlank(gi, ii, ans) {
+  const inp = document.getElementById(`fb-${gi}-${ii}`);
+  const fb = document.getElementById(`fb-fb-${gi}-${ii}`);
+  if (inp.value.trim() === ans) {
+    inp.classList.add('correct-ans'); inp.classList.remove('wrong-ans');
+    fb.textContent = '✅'; fb.className='feedback correct';
+  } else {
+    inp.classList.add('wrong-ans'); inp.classList.remove('correct-ans');
+    fb.textContent = `❌ 答案是：${ans}`; fb.className='feedback wrong';
+  }
+}
+
+// ─────────────────────────────────────────
+// QUIZ
+// ─────────────────────────────────────────
+const quizData = [
+  {q:'亮亮很喜欢信封上的什么邮票？',opts:['故宫邮票','长城邮票','天安门邮票','颐和园邮票'],ans:1},
+  {q:'北京是中国的什么？',opts:['城市','省份','首都','广场'],ans:2},
+  {q:'"我的中文水平是不是有了很大提高？"这句话用了什么句型？',opts:['就可以…了','有…还有…','是不是','要是'],ans:2},
+  {q:'爷爷想去看什么？（选出所有正确的）',opts:['白宫','黄石公园','故宫','天安门'],ans:0},
+  {q:'"风景非常美丽"中"非常"是什么意思？',opts:['sometimes','rarely','very / extremely','not very'],ans:2},
+  {q:'下面哪个句子正确使用了"有…还有…"？',
+    opts:[
+      '北京有长城和故宫还有天安门广场。',
+      '北京有长城，故宫还有天安门广场。',
+      '北京有长城、故宫，还有天安门广场。',
+      '北京还有长城、故宫，有天安门广场。'
+    ],ans:2},
+];
+
+function renderQuiz() {
+  const el = document.getElementById('quiz-section');
+  if (!el) return;
+  el.innerHTML = quizData.map((q, i) => `
+    <div class="quiz-card" id="qc-${i}">
+      <div class="quiz-q">${i+1}. ${q.q}</div>
+      <div class="quiz-opts">
+        ${q.opts.map((o, oi) => `
+          <button class="quiz-opt" id="qo-${i}-${oi}" onclick="selectOpt(${i},${oi})">${String.fromCharCode(65+oi)}. ${o}</button>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+const selected = {};
+function selectOpt(qi, oi) {
+  // Clear previous selection visual
+  quizData[qi].opts.forEach((_, oidx) => {
+    document.getElementById(`qo-${qi}-${oidx}`).style.fontWeight = '';
+    document.getElementById(`qo-${qi}-${oidx}`).style.background = '';
+    document.getElementById(`qo-${qi}-${oidx}`).style.borderColor = '';
+  });
+  selected[qi] = oi;
+  const btn = document.getElementById(`qo-${qi}-${oi}`);
+  btn.style.background = '#fef3d0';
+  btn.style.borderColor = '#f5a623';
+  btn.style.fontWeight = '700';
+}
+
+function checkQuiz() {
+  let score = 0;
+  quizData.forEach((q, i) => {
+    const sel = selected[i];
+    q.opts.forEach((_, oi) => {
+      const btn = document.getElementById(`qo-${i}-${oi}`);
+      btn.disabled = true;
+      if (oi === q.ans) btn.classList.add('correct-opt');
+      if (sel !== undefined && sel === oi && oi !== q.ans) btn.classList.add('wrong-opt');
+    });
+    if (sel === q.ans) score++;
+  });
+  const res = document.getElementById('quiz-result');
+  const pct = Math.round(score/quizData.length*100);
+  const msg = pct===100 ? '🎉 满分！你太棒了！' : pct>=80 ? '👍 非常好！继续加油！' : pct>=60 ? '😊 不错，再复习一下吧！' : '📚 多读读课文，再来一次！';
+  res.innerHTML = `<div class="score-box"><div class="big">${score}/${quizData.length}</div><div class="msg">${pct}分 — ${msg}</div></div>`;
+  document.getElementById('quiz-submit').disabled = true;
+}
+
+// ─────────────────────────────────────────
+// LETTER REVIEW
+// ─────────────────────────────────────────
+function reviewLetter() {
+  const text = document.getElementById('letter-text').value.trim();
+  const fb = document.getElementById('letter-feedback');
+  if (text.length < 20) {
+    fb.innerHTML = '<div class="exercise-item" style="color:#e63329;">请先写一封信再提交哦！✏️</div>';
+    return;
+  }
+  const checks = [
+    [/[：:]/, '✅ 有称呼（冒号）'],
+    [/您好|你好/, '✅ 有问候语'],
+    [/祝/, '✅ 有祝颂语'],
+    [/年.*月.*日|月.*日/, '✅ 有日期'],
+  ];
+  const results = checks.map(([re, msg]) =>
+    `<div style="font-size:14px;padding:4px 0;">${re.test(text) ? msg : msg.replace('✅','❌').replace('有','没有')}</div>`
+  );
+  fb.innerHTML = `
+    <div class="exercise-item">
+      <strong style="color:var(--teal);">📋 信件格式检查结果：</strong>
+      ${results.join('')}
+      <div style="margin-top:10px;font-size:13px;color:#888;">写得很好！继续练习，你的中文水平一定会有很大提高！💪</div>
+    </div>`;
+}
+
+// ─────────────────────────────────────────
+// TAB NAVIGATION
+// ─────────────────────────────────────────
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const btns = document.querySelectorAll('nav button');
+  const secs = ['vocab','text','patterns','practice','reply','exercises','letter-guide'];
+  btns[secs.indexOf(id)].classList.add('active');
+}
+
+// ─────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  Object.entries(vocabGroups).forEach(([id, data]) => renderVocab(data, id));
+  renderVocab(replyChars, 'vg-reply');
+  renderSentenceEx(isNotEx, 'ex-isnot');
+  renderSentenceEx(alsoEx, 'ex-also');
+  renderSentenceEx(thenEx, 'ex-then');
+  renderFillBlanks();
+  renderQuiz();
+});
+</script>
+</body>
+</html>
